@@ -193,8 +193,59 @@ rc('Word Scramble','🔀',()=>sh(WRD).slice(0,7).map(w=>{let x;do x=sh([...w]).j
   if(c.me!=s.r||s.ok)return;let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*400/r.height]};
   cv.onpointerdown=e=>{cur=[pt(e)];cv.setPointerCapture(e.pointerId)};
   cv.onpointermove=e=>{if(!cur)return;cur.push(pt(e));x.beginPath();x.moveTo(...cur.at(-2));x.lineTo(...cur.at(-1));x.stroke()};
-  cv.onpointerup=()=>{if(cur){S.st.push(cur);cur=null;tx({t:'s',s:S})}}}}
+  cv.onpointerup=()=>{if(cur){S.st.push(cur);cur=null;tx({t:'s',s:S})}}}},
+{n:'Dots & Boxes',e:'🔲',init:()=>({e:Array(40).fill(-1),o:Array(16).fill(-1),t:0,sc:[0,0]}),
+ v:(s,c)=>{const g=Array(9).fill(0).map((_,i)=>i%2?'1fr':'12px').join(' '),done=s.o.every(x=>x>=0),col=x=>x<0?'var(--ln)':x?'var(--b)':'var(--a)';let h='';
+  for(let i=0;i<9;i++)for(let j=0;j<9;j++){
+   if(i%2==0&&j%2==0)h+='<i style="background:var(--mu);border-radius:50%"></i>';
+   else if(i%2==0){const k=i/2*4+(j-1)/2;h+=`<i onclick="A(${k})" style="background:${col(s.e[k])};cursor:pointer;margin:4px 0"></i>`}
+   else if(j%2==0){const k=20+(i-1)/2*5+j/2;h+=`<i onclick="A(${k})" style="background:${col(s.e[k])};cursor:pointer;margin:0 4px"></i>`}
+   else{const o=s.o[(i-1)/2*4+(j-1)/2];h+=`<i style="display:flex;align-items:center;justify-content:center;font-weight:600" class=p${o}>${o<0?'':E(c.n[o][0])}</i>`}}
+  return`<p class=m>Draw a line. Complete a box to score and go again.</p><p>${[0,1].map(p=>`<b class=p${p}>${E(c.n[p])}</b> ${s.sc[p]}`).join(' · ')}</p><p><b>${done?(s.sc[0]==s.sc[1]?'Tie!':'🏆 '+E(c.n[s.sc[0]>s.sc[1]?0:1])+' wins!'):s.t==c.me?'Your turn':E(c.n[s.t])+"'s turn"}</b></p><div style="display:grid;aspect-ratio:1;max-width:360px;grid-template-columns:${g};grid-template-rows:${g}">${h}</div>`},
+ a:(s,c,k)=>{if(s.t!=c.me||s.e[k]>=0)return;s.e[k]=c.me;let g=0;
+  for(let r=0;r<4;r++)for(let q=0;q<4;q++){const b=r*4+q;if(s.o[b]<0&&[b,b+4,20+r*5+q,21+r*5+q].every(x=>s.e[x]>=0)){s.o[b]=c.me;s.sc[c.me]++;g++}}
+  if(!g)s.t=1-s.t;return 1}},
+{n:'Reversi',e:'⚪',init:()=>{const b=Array(64).fill(-1);b[27]=b[36]=1;b[28]=b[35]=0;return{b,t:0,w:null}},
+ v:(s,c)=>{const n=[0,1].map(p=>s.b.filter(x=>x==p).length),ok=s.w==null&&s.t==c.me?mv(s.b,c.me):[];
+  return`<p>${[0,1].map(p=>`<b class=p${p}>${E(c.n[p])}</b> ${['⚫','⚪'][p]} ${n[p]}`).join(' · ')}</p><p><b>${s.w==null?(s.t==c.me?'Your turn':E(c.n[s.t])+"'s turn"):s.w==2?'Draw!':'🏆 '+E(c.n[s.w])+' wins!'}</b></p><div class=b style="grid-template-columns:repeat(8,1fr)">${s.b.map((x,i)=>`<button onclick="A(${i})">${x<0?(ok.includes(i)?'<span class=m>•</span>':''):['⚫','⚪'][x]}</button>`).join('')}</div>`},
+ a:(s,c,i)=>{if(s.w!=null||s.t!=c.me||s.b[i]>=0)return;const f=fl(s.b,i,c.me);if(!f.length)return;
+  s.b[i]=c.me;f.forEach(j=>s.b[j]=c.me);const o=1-c.me;
+  if(mv(s.b,o).length)s.t=o;else if(!mv(s.b,c.me).length){const n=[0,1].map(p=>s.b.filter(x=>x==p).length);s.w=n[0]==n[1]?2:n[0]>n[1]?0:1}return 1}},
+{n:'Battleship',e:'🚢',init:()=>({f:[fleet(),fleet()],m:[Array(49).fill(-1),Array(49).fill(-1)],t:0,w:null}),
+ v:(s,c)=>{const o=1-c.me,mine=s.f[c.me].flat(),sunk=s.f[o].filter(x=>x.every(i=>s.m[c.me][i]==1)).length,
+  cell=(x,i)=>`<button ${s.t!=c.me||s.w!=null||x>=0?'disabled':''} style="${x>=0?'opacity:1':''}" onclick="A(${i})">${x==1?'💥':x==0?'•':''}</button>`;
+  return`<p><b>${s.w!=null?'🏆 '+E(c.n[s.w])+' wins!':s.t==c.me?'Your turn: fire!':E(c.n[s.t])+"'s turn"}</b></p><p class=m>Enemy fleet · ships sunk ${sunk}/4</p><div class=b style="grid-template-columns:repeat(7,1fr)">${s.m[c.me].map(cell).join('')}</div><p class=m>Your fleet</p><div class=b style="grid-template-columns:repeat(7,1fr);max-width:240px">${s.m[o].map((x,i)=>`<button disabled style="opacity:1;font-size:14px">${x==1?'💥':mine.includes(i)?'🚢':x==0?'•':''}</button>`).join('')}</div>`},
+ a:(s,c,i)=>{if(s.t!=c.me||s.w!=null||s.m[c.me][i]>=0)return;const o=1-c.me;s.m[c.me][i]=s.f[o].flat().includes(i)?1:0;
+  if(s.f[o].flat().every(j=>s.m[c.me][j]==1))s.w=c.me;else s.t=o;return 1}},
+{n:'Tap Battle',e:'👆',init:()=>({id:0}),
+ v:(s,c)=>{const r=[s.t0,s.t1];
+  if(r[0]!=null&&r[1]!=null)return`<h3>${r[0]==r[1]?'Tie!':'🏆 '+E(c.n[r[0]>r[1]?0:1])+' wins!'}</h3>`+[0,1].map(p=>`<p><b class=p${p}>${E(c.n[p])}</b>: ${r[p]} taps</p>`).join('')+`<button onclick="A('s')">Rematch</button>`;
+  if(!s.id)return`<p class=m>Tap as fast as you can for 10 seconds. A 3-second countdown starts on both screens.</p><button onclick="A('s')">Start</button>`;
+  if(r[c.me]!=null)return`<p class=m>Done: ${r[c.me]} taps. Waiting for ${E(c.n[1-c.me])}…</p>`;
+  return window.tr?`<p>Time left: <b id=tl>10</b>s</p><button id=tb onclick="window.cnt++;this.textContent=window.cnt" style="width:100%;height:180px;font-size:48px">${window.cnt}</button>`:'<h2>Get ready…</h2>'},
+ a:(s,c)=>{s.id=Date.now();delete s.t0;delete s.t1;return 1},
+ on:(s,c)=>{if(!s.id||window.tk==s.id)return;window.tk=s.id;window.cnt=0;window.tr=0;
+  setTimeout(()=>{window.tr=1;const end=performance.now()+10000;draw();
+   const iv=setInterval(()=>{const l=Math.ceil((end-performance.now())/1000),e=$('#tl');if(e)e.textContent=Math.max(l,0);if(l<=0){clearInterval(iv);window.tr=0;c.set('t'+c.me,window.cnt)}},150)},3000)}},
+{n:'Simon Duel',e:'🎵',init:()=>({seq:[],t:0,w:null}),
+ v:(s,c)=>{const K=['🔴','🟢','🔵','🟡'],pr=window.pr||[],done=pr.length==s.seq.length;
+  if(s.w!=null)return`<h3>🏆 ${E(c.n[s.w])} wins!</h3><p>Longest sequence: ${s.seq.length}</p>`;
+  if(s.t!=c.me)return`<p class=m>Sequence length ${s.seq.length}</p><p>${E(c.n[s.t])} is repeating it…</p>`;
+  if(window.sw)return`<p class=m>Memorize!</p><h1>${s.seq.map(i=>K[i]).join(' ')}</h1>`;
+  return`<p>${done?'Now add one new color to the sequence:':'Repeat the sequence ('+pr.length+'/'+s.seq.length+')'}</p><div class=r>${K.map((k,i)=>`<button class=o style="font-size:34px" onclick="A('c',${i})">${k}</button>`).join('')}</div>`},
+ a:(s,c,k,i)=>{if(s.w!=null||s.t!=c.me||window.sw)return;const pr=window.pr||(window.pr=[]);
+  if(pr.length==s.seq.length){s.seq.push(i);s.t=1-s.t;return 1}
+  if(i!=s.seq[pr.length]){s.w=1-c.me;return 1}pr.push(i);draw()},
+ on:(s,c)=>{const k=s.seq.length+'.'+s.t;if(window.sk==k)return;window.sk=k;window.pr=[];window.sw=0;
+  if(s.t==c.me&&s.seq.length&&s.w==null){window.sw=1;setTimeout(()=>{window.sw=0;draw()},800+500*s.seq.length);draw()}}}
 ];
+// helpers for Reversi and Battleship
+const fl=(b,i,p)=>{const r=i/8|0,c=i%8,o=[];for(const dx of[-1,0,1])for(const dy of[-1,0,1]){if(!dx&&!dy)continue;let x=c+dx,y=r+dy;const t=[];
+ while(x>=0&&x<8&&y>=0&&y<8&&b[y*8+x]==1-p){t.push(y*8+x);x+=dx;y+=dy}
+ if(t.length&&x>=0&&x<8&&y>=0&&y<8&&b[y*8+x]==p)o.push(...t)}return o},
+mv=(b,p)=>b.map((v,i)=>v<0&&fl(b,i,p).length?i:-1).filter(i=>i>=0),
+fleet=()=>{const u=new Set(),f=[];for(const L of[4,3,3,2])for(;;){const h=Math.random()<.5,x=Math.random()*(h?8-L:7)|0,y=Math.random()*(h?7:8-L)|0,c=Array.from({length:L},(_,i)=>h?y*7+x+i:(y+i)*7+x);
+ if(c.some(i=>u.has(i)))continue;c.forEach(i=>u.add(i));f.push(c);break}return f};
 
 /* ---------- rooms & UI ---------- */
 function join(c){code=c.toUpperCase();location.hash=code;
@@ -207,7 +258,7 @@ function leave(){code=null;gid=null;S=null;ws&&ws.close();location.hash='';draw(
 function mk(){name=$('#nm').value.trim()||'Player';localStorage.nm=name;join(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''))}
 function jn(){const c=$('#cd').value.trim();if(!c)return $('#cd').focus();name=$('#nm').value.trim()||'Player';localStorage.nm=name;join(c)}
 const copy=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/#'+code);alert('Invite link copied. Send it to your partner!')};
-const lobby=()=>`<h1>Duo Games</h1><p class=m>30 games for two. Make a room, send the link, and play on separate devices.</p><div class=c><input id=nm placeholder="Your name" value="${E(name)}" maxlength=20><br><br><button onclick="mk()">Create a room</button></div><div class=c><input id=cd placeholder="Room code" maxlength=6 value="${E(location.hash.slice(1))}" style="text-transform:uppercase"><br><br><button class=o onclick="jn()">Join with code</button></div>`;
+const lobby=()=>`<h1>Duo Games</h1><p class=m>35 games for two. Make a room, send the link, and play on separate devices.</p><div class=c><input id=nm placeholder="Your name" value="${E(name)}" maxlength=20><br><br><button onclick="mk()">Create a room</button></div><div class=c><input id=cd placeholder="Room code" maxlength=6 value="${E(location.hash.slice(1))}" style="text-transform:uppercase"><br><br><button class=o onclick="jn()">Join with code</button></div>`;
 const menu=()=>`<h2>Pick a game</h2><div class="g gm">${G.map((g,i)=>`<button onclick="tx({t:'g',g:${i},s:G[${i}].init()})">${g.e} ${g.n}</button>`).join('')}</div>`;
 function draw(){const a=$('#app'),sv={};
  a.querySelectorAll('input[id]').forEach(i=>sv[i.id]=[i.value,i==document.activeElement]);
