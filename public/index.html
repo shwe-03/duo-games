@@ -54,27 +54,35 @@ a:(s,c,i)=>{if(s.w!=null||s.t!=c.me)return;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){let j=0;while(j<k&&at(x+dx*j,y+dy*j)==c.me)j++;if(j==k)s.w=c.me}
  if(s.w==null&&s.b.every(x=>x>=0))s.w=2;if(s.w==null)s.t=1-s.t;return 1}});
 
-// Both answer secretly, then reveal. Options: "question::A|B|C"; no "::" = free text.
+// Shared helpers: prompts look like "Question::A|B|C##suggestion|suggestion" (both parts optional)
+const pz=s=>{const[qq,sg]=(s.q[s.i]||'').split('##'),[q,o]=qq.split('::');return{q,O:o&&o.split('|'),SG:sg&&sg.split('|')}},
+rs=(x,O)=>typeof x=='number'?O[x]:x,
+chips=(L,k)=>L.map((x,i)=>`<button class=o style="margin:4px" onclick="A('${k}',${i})">${E(x)}</button>`).join(''),
+box=(k,b)=>`<input id=t maxlength=80 placeholder="Type your own…" onkeydown="event.key=='Enter'&&A('${k}',this.value)"><br><br><button onclick="A('${k}',$('#t').value)">${b}</button>`;
+
+// Both answer secretly, then reveal. Pick an option or type your own; free-text prompts offer tappable suggestions.
 const pr=(n,e,L,ot)=>({n,e,init:()=>({i:0,m:0,q:sh(L).slice(0,8)}),
 v:(s,c)=>{if(s.i>=s.q.length)return'<h3>All done!</h3>'+(ot?`<p>You matched on <b>${s.m}</b> of ${s.q.length} 💞</p>`:'');
- const[q,o]=s.q[s.i].split('::'),O=o&&o.split('|'),a=[s.a0,s.a1],d=a[0]!=null&&a[1]!=null;
- const h=`<p class=m>${s.i+1}/${s.q.length}${ot?' · matches '+s.m:''}</p><h3>${E(q)}</h3>`;
- if(d)return h+[0,1].map(j=>`<p><b class=p${j}>${E(c.n[j])}</b>: ${E(O?O[a[j]]:a[j])}</p>`).join('')+(ot&&same(a)?'<p>💞 Match!</p>':'')+`<button onclick="A('n')">Next →</button>`;
+ const{q,O,SG}=pz(s),a=[s.a0,s.a1],d=a[0]!=null&&a[1]!=null,r=a.map(x=>rs(x,O)),
+ h=`<p class=m>${s.i+1}/${s.q.length}${ot?' · matches '+s.m:''}</p><h3>${E(q)}</h3>`;
+ if(d)return h+[0,1].map(j=>`<p><b class=p${j}>${E(c.n[j])}</b>: ${E(r[j])}</p>`).join('')+(ot&&same(r)?'<p>💞 Match!</p>':'')+`<button onclick="A('n')">Next →</button>`;
  if(a[c.me]!=null)return h+`<p class=m>Locked in ✔ waiting for ${E(c.n[1-c.me])}…</p>`;
- return h+(O?O.map((x,i)=>B(i,x)).join(''):`<input id=t maxlength=80 onkeydown="event.key=='Enter'&&A('t',this.value)"><br><br><button onclick="A('t',$('#t').value)">Lock in</button>`)},
-a:(s,c,k,x)=>{if(k=='n'){if(s.a0!=null&&s.a1!=null){if(same([s.a0,s.a1]))s.m++;s.i++;delete s.a0;delete s.a1;return 1}return}
- if(s['a'+c.me]==null)c.set('a'+c.me,k=='o'?x:String(x).trim()||'—')}});
+ return h+(O?chips(O,'o')+'<p class=m>Or type your own:</p>'+box('t','Lock in'):box('t','Lock in')+(SG?'<p class=m>Not sure? Tap one:</p>'+chips(SG,'c'):''))},
+a:(s,c,k,x)=>{if(k=='n'){if(s.a0!=null&&s.a1!=null){const{O}=pz(s);if(same([rs(s.a0,O),rs(s.a1,O)]))s.m++;s.i++;delete s.a0;delete s.a1;return 1}return}
+ if(s['a'+c.me]==null){const{SG}=pz(s),v=k=='o'?x:k=='c'?SG[x]:String(x).trim();if(v!==''&&v!=null)c.set('a'+c.me,v)}}});
 
-// One person answers about themselves, the other guesses. Roles swap each round.
+// One person answers about themselves, the other guesses. Type it or pick an option. Roles swap each round.
 const kq=(n,e,L)=>({n,e,init:()=>({i:0,sc:0,q:sh(L).slice(0,8)}),
 v:(s,c)=>{if(s.i>=s.q.length)return`<h3>You matched ${s.sc} of ${s.q.length}</h3>`;
- const sj=s.i%2,[q,o]=s.q[s.i].split('::'),O=o.split('|'),mine=c.me==sj?'a':'g';
- const h=`<p class=m>${s.i+1}/${s.q.length} · score ${s.sc}</p><p>About <b class=p${sj}>${E(c.n[sj])}</b></p><h3>${E(q)}</h3>`;
- if(s.a!=null&&s.g!=null)return h+`<p>${E(c.n[sj])} chose <b>${E(O[s.a])}</b>, ${E(c.n[1-sj])} guessed <b>${E(O[s.g])}</b> ${s.a==s.g?'✅':'❌'}</p><button onclick="A('n')">Next →</button>`;
+ const sj=s.i%2,{q,O}=pz(s),mine=c.me==sj?'a':'g',
+ h=`<p class=m>${s.i+1}/${s.q.length} · score ${s.sc}</p><p>About <b class=p${sj}>${E(c.n[sj])}</b></p><h3>${E(q)}</h3>`;
+ if(s.a!=null&&s.g!=null){const a=rs(s.a,O),g=rs(s.g,O),ok=same([a,g])||s.ok;
+  return h+`<p>${E(c.n[sj])} said <b>${E(a)}</b>, ${E(c.n[1-sj])} guessed <b>${E(g)}</b> ${ok?'✅':'❌'}</p>`+(ok?'':'<p class=m>Different words, same idea?</p><button class=o onclick="A(\'k\')">Count it ✅</button> ')+`<button onclick="A('n')">Next →</button>`}
  if(s[mine]!=null)return h+'<p class=m>Waiting…</p>';
- return h+`<p class=m>${c.me==sj?'Answer for yourself:':'Guess their answer:'}</p>`+O.map((x,i)=>B(i,x)).join('')},
-a:(s,c,k,x)=>{if(k=='n'){if(s.a!=null&&s.g!=null){s.sc+=s.a==s.g?1:0;s.i++;delete s.a;delete s.g;return 1}return}
- c.set(c.me==s.i%2?'a':'g',x)}});
+ return h+`<p class=m>${c.me==sj?'Answer for yourself. Pick one or type your own:':'Type your guess, or pick an option if you\'re stuck:'}</p>`+chips(O,'o')+box('t','Lock in')},
+a:(s,c,k,x)=>{if(k=='k'){s.ok=1;return 1}
+ if(k=='n'){if(s.a!=null&&s.g!=null){const{O}=pz(s);s.sc+=(same([rs(s.a,O),rs(s.g,O)])||s.ok)?1:0;s.i++;delete s.a;delete s.g;delete s.ok;return 1}return}
+ const v=k=='o'?x:String(x).trim();if(v!==''&&v!=null)c.set(c.me==s.i%2?'a':'g',v)}});
 
 // Truth-or-dare style cards, taking turns
 const cd=(n,e,D)=>({n,e,init:()=>({t:0,c:null}),
@@ -82,26 +90,28 @@ v:(s,c)=>s.c?`<p class=m><b class=p${s.t}>${E(c.n[s.t])}</b>'s turn · ${E(s.k)}
  :s.t==c.me?`<p>Your turn — pick one:</p><div class=r>${Object.keys(D).map((k,i)=>`<button onclick="A('p',${i})">${k}</button>`).join('')}</div>`:`<p class=m>Waiting for ${E(c.n[s.t])} to pick…</p>`,
 a:(s,c,k,i)=>{if(k=='d'){s.c=null;s.t=1-s.t;return 1}if(s.t==c.me&&!s.c){s.k=Object.keys(D)[i];s.c=R(D[s.k]);return 1}}});
 
-// First correct answer wins the round
+// First correct answer wins the round. Type it, or tap an option / hint if you're stuck.
+const inp=`<input id=t autocomplete=off autocapitalize=off onkeydown="event.key=='Enter'&&A('t',this.value)"><br><br><button onclick="A('t',$('#t').value)">Answer</button>`,
+rb=(L,k,off)=>L.map((x,i)=>`<button class=o style="margin:4px" ${off?'disabled':''} onclick="A('${k}',${i})">${E(x)}</button>`).join('');
 const rc=(n,e,gen)=>({n,e,init:()=>({i:0,q:gen(),sc:[0,0]}),
 v:(s,c)=>{if(s.i>=s.q.length){const[a,b]=s.sc;return`<h3>${a==b?'Tie!':'🏆 '+E(c.n[a>b?0:1])+' wins!'}</h3><p>${E(c.n[0])} ${a} – ${b} ${E(c.n[1])}</p>`}
- const q=s.q[s.i],d=s.w!=null||(s.x0&&s.x1),h=`<p class=m>Round ${s.i+1}/${s.q.length} · ${s.sc[0]}–${s.sc[1]}</p><h2>${E(q.q)}</h2>`;
+ const q=s.q[s.i],d=s.w!=null||(s.x0&&s.x1),off=s['x'+c.me],h=`<p class=m>Round ${s.i+1}/${s.q.length} · ${s.sc[0]}–${s.sc[1]}</p><h2>${E(q.q)}</h2>`;
  if(d)return h+`<p>${s.w!=null?'⚡ '+E(c.n[s.w])+' got it first':'Nobody got it'}: <b>${E(q.a)}</b></p><button onclick="A('n')">Next →</button>`;
- if(q.o)return h+q.o.map((x,i)=>`<button style="margin:4px" ${s['x'+c.me]?'disabled':''} onclick="A('o',${i})">${E(x)}</button>`).join('');
- return h+`<input id=t autocomplete=off autocapitalize=off onkeydown="event.key=='Enter'&&A('t',this.value)"><br><br><button onclick="A('t',$('#t').value)">Answer</button>`},
+ if(q.o)return off?h+'<p class=m>Wrong answer, you\'re locked out this round.</p>':h+rb(q.o,'o')+'<p class=m>Or type your answer:</p>'+inp;
+ return h+inp+(q.h?(window.hi==s.i?'<p class=m>Options:</p>'+rb(q.h,'h',off):`<br><br><button class=o onclick="window.hi=${s.i};draw()">💡 Show options</button>`):'')},
 a:(s,c,k,x)=>{const q=s.q[s.i];if(!q)return;
  if(k=='n'){if(s.w!=null||(s.x0&&s.x1)){if(s.w!=null)s.sc[s.w]++;s.i++;delete s.w;delete s.x0;delete s.x1;return 1}return}
- const ok=q.o?q.o[x]==q.a:String(x).trim().toLowerCase()==q.a.toLowerCase();
- if(ok)c.set('w',c.me,1);else if(q.o)c.set('x'+c.me,1)}});
+ const ok=k=='o'?q.o[x]==q.a:k=='h'?q.h[x]==q.a:String(x).trim().toLowerCase()==q.a.toLowerCase();
+ if(ok)c.set('w',c.me,1);else if(k!='t'||q.o)c.set('x'+c.me,1)}});
 
 /* ---------- content ---------- */
 const WYR=['Travel the world together for a year|Build your dream home','Only eat sweet food|Only eat savory food','Know how you die|Know when you die','Be able to fly|Be invisible','Live in the mountains|Live by the beach','Relive your best day|See your future','Never use social media again|Never watch another show','A rewind button for life|A pause button'].map(x=>'Would you rather…::'+x),
 TOT='Coffee|Tea,Beach|Mountains,Cats|Dogs,Morning|Night,Sweet|Salty,Movie night|Game night,Text|Call,Summer|Winter'.split(',').map(x=>'This or that?::'+x),
-FAV=['Favorite movie?','Favorite food?','Dream vacation spot?','Favorite song right now?','Favorite season?','Go-to comfort snack?','Favorite color?','Best pizza topping?'],
+FAV=['Favorite movie?##Inception|Titanic|The Notebook|Toy Story','Favorite food?##Pizza|Sushi|Pasta|Tacos','Dream vacation spot?##Paris|Bali|Maldives|Tokyo','Favorite song right now?##A pop hit|An old classic|A love song|A dance track','Favorite season?##Spring|Summer|Autumn|Winter','Go-to comfort snack?##Chips|Chocolate|Ice cream|Popcorn','Favorite color?##Blue|Red|Green|Black','Best pizza topping?##Pepperoni|Mushrooms|Pineapple|Extra cheese'],
 HOT=['Pineapple belongs on pizza','Cereal is a soup','Toilet paper goes over, not under','Breakfast for dinner is the best meal','A hot dog is a sandwich','Mornings beat nights','Surprises beat plans','Sequels are never better'].map(x=>'Hot take: '+x+'::Agree 👍|Disagree 👎'),
 ISL=['Fire starter|Fishing rod|Hammock','Guitar|Library|Endless snacks','Sunscreen|Bug spray|Satellite phone','A boat|A tent|A chef','Best friend|Favorite pet|Phone with signal','Music|Movies|Books'].map(x=>'Desert island: you can keep one::'+x),
-MND=['Name an animal','Name a fruit','Name a color','Name a city','Name a superhero','Name a pizza topping','Name a number 1–10','Name a drink'].map(x=>x+' (say the same thing!)'),
-SEN=['My perfect weekend is…','I feel loved when…','Something I\'m secretly proud of is…','My most embarrassing moment was…','One thing I want us to try is…','I can\'t stop thinking about…','The best part of my day is…','If I won the lottery I would first…'],
+MND=[['Name an animal','Dog|Cat|Lion|Elephant'],['Name a fruit','Apple|Banana|Mango|Orange'],['Name a color','Red|Blue|Green|Yellow'],['Name a city','Paris|London|New York|Tokyo'],['Name a superhero','Batman|Superman|Spider-Man|Iron Man'],['Name a pizza topping','Cheese|Pepperoni|Mushroom|Olives'],['Name a number 1–10','3|5|7|10'],['Name a drink','Coffee|Tea|Water|Cola']].map(([q,x])=>q+' (say the same thing!)##'+x),
+SEN=['My perfect weekend is…##Staying in|A road trip|Brunch and movies|Hiking','I feel loved when…##You hug me|You listen|We cook together|You surprise me','Something I\'m secretly proud of is…##My cooking|My career|My humor|Being kind','My most embarrassing moment was…##Tripping in public|A wrong text|Forgetting a name|Singing off-key','One thing I want us to try is…##A road trip|Dance class|Camping|Cooking class','I can\'t stop thinking about…##Food|Our next trip|Work|A song','The best part of my day is…##Morning coffee|Seeing you|Bedtime|Lunch','If I won the lottery I would first…##Travel|Buy a home|Help family|Save it'],
 KNO=['Favorite season?::Spring|Summer|Autumn|Winter','Coffee or tea?::Coffee|Tea|Neither','Ideal Friday night?::Going out|Movie at home|Cooking|Gaming','Pick a vacation::Beach|City|Mountains|Road trip','Morning person?::Early bird|Night owl','Favorite cuisine?::Italian|Indian|Mexican|Japanese','Pick a pet::Dog|Cat|Fish|None','Scariest?::Spiders|Heights|Public speaking|The dark'],
 CPL=['Under stress I…::Talk it out|Go quiet|Stay busy|Eat snacks','My love language::Words|Touch|Gifts|Quality time','My ideal date::Candlelit dinner|Adventure|Movie night|Picnic','My biggest pet peeve::Loud chewing|Lateness|Mess|Interrupting','In photos I…::Selfie pro|Hide from the camera|Candid only|Pose every time','My dream home::City loft|Cabin|Beach house|Farm','In an argument I…::Apologize first|Wait it out|Need space|Talk it through','A surprise $1000 goes to::Travel|Gadgets|Clothes|Savings'],
 TOD={Truth:['What was your first impression of me?','What\'s your most embarrassing moment?','What\'s a secret talent you have?','What\'s the best gift you\'ve received?','What\'s your biggest fear?','What do you miss most from childhood?','Who was your first crush?','What\'s something you\'ve never told me?'],
@@ -171,7 +181,7 @@ cd('Deep Questions','💭',DEEP),
   x=String(x||'').toLowerCase().replace(/[^a-z]/g,'');const p=s.l.at(-1);if(x.length<2)return;
   if(p&&x[0]!=p.at(-1))return alert('Must start with "'+p.at(-1)+'"');if(s.l.includes(x))return alert('Already used!');
   s.l.push(x);s.t=1-s.t;return 1}},
-rc('Math Duel','➗',()=>Array.from({length:7},()=>{const a=2+Math.random()*10|0,b=2+Math.random()*10|0,o=R(['+','-','×']);return{q:`${a} ${o} ${b}`,a:String(o=='+'?a+b:o=='-'?a-b:a*b)}})),
+rc('Math Duel','➗',()=>Array.from({length:7},()=>{const a=2+Math.random()*10|0,b=2+Math.random()*10|0,o=R(['+','-','×']);const v=o=='+'?a+b:o=='-'?a-b:a*b;return{q:`${a} ${o} ${b}`,a:String(v),h:sh([v,v+1,v-2,v+3]).map(String)}})),
 rc('Trivia Duel','🏆',()=>sh(TRV).slice(0,8).map(([q,a,...w])=>({q,a,o:sh([a,...w])}))),
 {n:'Reaction Test',e:'⚡',init:()=>({i:0,id:Date.now(),d:rnd(),h:[]}),
  v:(s,c)=>{const r=[s.r0,s.r1],w=[0,1].map(p=>s.h.filter(x=>x==p).length),sc=`${E(c.n[0])} ${w[0]} – ${w[1]} ${E(c.n[1])}`;
@@ -183,10 +193,10 @@ rc('Trivia Duel','🏆',()=>sh(TRV).slice(0,8).map(([q,a,...w])=>({q,a,o:sh([a,.
  on:(s,c)=>{const k=s.id+'.'+s.i;if(s.i>=5||s['r'+c.me]!=null||window.tid==k)return;window.tid=k;window.go=0;
   setTimeout(()=>{if(S&&S.i==s.i&&S['r'+c.me]==null){window.go=performance.now();draw()}},s.d)}},
 rc('Typing Race','⌨️',()=>sh(TYP).slice(0,5).map(q=>({q,a:q}))),
-rc('Word Scramble','🔀',()=>sh(WRD).slice(0,7).map(w=>{let x;do x=sh([...w]).join('');while(x==w);return{q:x.toUpperCase(),a:w}})),
-{n:'Draw & Guess',e:'🎨',init:()=>({r:0,w:R(DRW),st:[],ok:null}),
- v:(s,c)=>{const dr=c.me==s.r;return`<p>${dr?'Draw: <b>'+s.w+'</b>':'<b class=p'+s.r+'>'+E(c.n[s.r])+'</b> is drawing. Guess it!'}</p><canvas id=cv width=400 height=400></canvas>`+(s.ok?`<h3>🎉 ${E(c.n[s.ok-1])} got it: ${s.w}</h3><button onclick="A('n')">Swap & next</button>`:dr?'<p class=m>Lift your finger to send each stroke.</p>':`<br><input id=t placeholder="Your guess" onkeydown="event.key=='Enter'&&A('g',this.value)"><br><br><button onclick="A('g',$('#t').value)">Guess</button>`)},
- a:(s,c,k,x)=>{if(k=='n'){s.r=1-s.r;s.w=R(DRW);s.st=[];s.ok=null;return 1}
+rc('Word Scramble','🔀',()=>sh(WRD).slice(0,7).map(w=>{let x;do x=sh([...w]).join('');while(x==w);return{q:x.toUpperCase(),a:w,h:sh([w,...sh(WRD.filter(y=>y!=w)).slice(0,3)])}})),
+{n:'Draw & Guess',e:'🎨',init:()=>{const w=R(DRW);return{r:0,w,o:ch(w),st:[],ok:null}},
+ v:(s,c)=>{const dr=c.me==s.r;return`<p>${dr?'Draw: <b>'+s.w+'</b>':'<b class=p'+s.r+'>'+E(c.n[s.r])+'</b> is drawing. Guess it!'}</p><canvas id=cv width=400 height=400></canvas>`+(s.ok?`<h3>🎉 ${E(c.n[s.ok-1])} got it: ${s.w}</h3><button onclick="A('n')">Swap & next</button>`:dr?'<p class=m>Lift your finger to send each stroke.</p>':`<br><input id=t placeholder="Your guess" onkeydown="event.key=='Enter'&&A('g',this.value)"><br><br><button onclick="A('g',$('#t').value)">Guess</button><p class=m>Stuck? Pick one:</p>${s.o.map(x=>`<button class=o style="margin:4px" onclick="A('g','${x}')">${x}</button>`).join('')}`)},
+ a:(s,c,k,x)=>{if(k=='n'){s.r=1-s.r;s.w=R(DRW);s.o=ch(s.w);s.st=[];s.ok=null;return 1}
   if(k=='g'&&c.me!=s.r&&!s.ok){if(String(x).trim().toLowerCase()==s.w){s.ok=c.me+1;return 1}alert('Nope, try again!')}},
  on:(s,c)=>{const cv=$('#cv');if(!cv)return;const x=cv.getContext('2d');x.lineWidth=5;x.lineCap=x.lineJoin='round';x.strokeStyle='#241a3d';
   s.st.forEach(a=>{x.beginPath();a.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.stroke()});
@@ -239,6 +249,7 @@ rc('Word Scramble','🔀',()=>sh(WRD).slice(0,7).map(w=>{let x;do x=sh([...w]).j
  on:(s,c)=>{const k=s.seq.length+'.'+s.t;if(window.sk==k)return;window.sk=k;window.pr=[];window.sw=0;
   if(s.t==c.me&&s.seq.length&&s.w==null){window.sw=1;setTimeout(()=>{window.sw=0;draw()},800+500*s.seq.length);draw()}}}
 ];
+const ch=w=>sh([w,...sh(DRW.filter(x=>x!=w)).slice(0,3)]);
 // helpers for Reversi and Battleship
 const fl=(b,i,p)=>{const r=i/8|0,c=i%8,o=[];for(const dx of[-1,0,1])for(const dy of[-1,0,1]){if(!dx&&!dy)continue;let x=c+dx,y=r+dy;const t=[];
  while(x>=0&&x<8&&y>=0&&y<8&&b[y*8+x]==1-p){t.push(y*8+x);x+=dx;y+=dy}
