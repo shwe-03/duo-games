@@ -27,7 +27,10 @@ export class Room {
         } else this.p[i].n = String(m.n).slice(0, 20);
         id = m.id; this.ws.set(id, sv);
       } else if (id) {
-        if (m.t === 'c') {                                             // chat message: relay to both, keep last 50
+        if (m.t === 'n') {                                             // rename
+          const i = this.p.findIndex((q) => q.id === id);
+          if (i >= 0) this.p[i].n = String(m.n || '').trim().slice(0, 20) || 'Player';
+        } else if (m.t === 'c') {                                             // chat message: relay to both, keep last 50
           const x = String(m.x || '').trim().slice(0, 300);
           if (!x) return;
           const msg = { p: this.p.findIndex((q) => q.id === id), x, ts: Date.now() };
