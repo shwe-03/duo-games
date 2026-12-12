@@ -1,0 +1,3 @@
+// Trivia Duel
+const TRV=[['Capital of Australia?','Canberra','Sydney','Melbourne'],['Largest planet?','Jupiter','Saturn','Neptune'],['Chemical symbol for gold?','Au','Ag','Gd'],['Who painted the Mona Lisa?','Da Vinci','Michelangelo','Raphael'],['How many continents?','7','6','8'],['Hardest natural substance?','Diamond','Quartz','Steel'],['Fastest land animal?','Cheetah','Lion','Horse'],['Largest ocean?','Pacific','Atlantic','Indian'],['Currency of Japan?','Yen','Won','Yuan'],['Smallest prime number?','2','1','3']];
+reg(rc('Trivia Duel','🏆',()=>sh(TRV).slice(0,8).map(([q,a,...w])=>({q,a,o:sh([a,...w])}))));

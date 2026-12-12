@@ -10,7 +10,7 @@ export default {
 // One room = 2 seats, the chosen game and its shared state. Games run on the clients;
 // the room stores the state and relays it to both players.
 export class Room {
-  constructor() { this.p = []; this.g = null; this.s = null; this.ws = new Map(); }
+  constructor() { this.p = []; this.g = null; this.s = null; this.chat = []; this.ws = new Map(); }
 
   fetch(req) {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });
@@ -27,11 +27,21 @@ export class Room {
         } else this.p[i].n = String(m.n).slice(0, 20);
         id = m.id; this.ws.set(id, sv);
       } else if (id) {
+        if (m.t === 'c') {                                             // chat message: relay to both, keep last 50
+          const x = String(m.x || '').trim().slice(0, 300);
+          if (!x) return;
+          const msg = { p: this.p.findIndex((q) => q.id === id), x, ts: Date.now() };
+          this.chat.push(msg); if (this.chat.length > 50) this.chat.shift();
+          const o = JSON.stringify({ t: 'c', m: msg });
+          for (const s of this.ws.values()) try { s.send(o); } catch {}
+          return;
+        }
         if (m.t === 'g') { this.g = m.g; this.s = m.s; }              // pick game / back to menu
         else if (m.t === 's') this.s = m.s;                            // replace whole state
         else if (m.t === 'k' && this.s && (!m.x || this.s[m.k] == null)) this.s[m.k] = m.v; // set one key (x = only if empty)
       } else return;
       this.bc();
+      if (m.t === 'hi') sv.send(JSON.stringify({ t: 'h', l: this.chat })); // chat history for the joiner
     });
     sv.addEventListener('close', () => { if (id && this.ws.get(id) === sv) this.ws.delete(id); this.bc(); });
     return new Response(null, { status: 101, webSocket: client });

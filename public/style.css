@@ -20,3 +20,26 @@ input{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding
 .m{color:var(--mu);font-size:14px}.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .p0{color:var(--a)}.p1{color:var(--b)}
 canvas{width:100%;aspect-ratio:1;background:#fff;border:1px solid var(--ln);border-radius:14px;touch-action:none}
+
+/* room page: game on the left, chat on the right */
+.wrap{display:grid;grid-template-columns:minmax(0,560px) 320px;gap:20px;justify-content:center;max-width:1000px;margin:auto;padding:0 16px}
+.wrap main{margin:0;padding:16px 0 48px;max-width:none}
+#chat{position:sticky;top:16px;height:calc(100vh - 32px);margin-top:16px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--ln);border-radius:20px;overflow:hidden}
+#chat .ch{padding:12px 14px;border-bottom:1px solid var(--ln)}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:85%;padding:8px 12px;border-radius:14px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--a);color:#fff}
+.msg.th{align-self:flex-start;background:var(--bg);border:1px solid var(--ln)}
+.who{font-size:12px;color:var(--mu)}
+#qr{display:flex;gap:6px;padding:6px 10px 0}
+#qr button{padding:4px 10px;font-size:18px}
+#cf{display:flex;gap:8px;padding:10px}
+#cf input{flex:1;width:auto}
+#ct{display:none}
+@media(max-width:900px){
+ .wrap{display:block}
+ .wrap main{padding:16px 0 90px}
+ #chat{position:fixed;left:8px;right:8px;bottom:64px;top:auto;height:min(60vh,440px);margin:0;z-index:5;display:none;box-shadow:0 8px 30px #0006}
+ #chat.open{display:flex}
+ #ct{display:block;position:fixed;right:12px;bottom:12px;z-index:6;border-radius:999px;box-shadow:0 4px 14px #0004}
+}

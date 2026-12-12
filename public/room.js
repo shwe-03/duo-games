@@ -12,7 +12,7 @@ function A(...a){if(G[gid].a(S,C(),...a))tx({t:'s',s:S})}
 function connect(){
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws/'+code);
  ws.onopen=()=>tx({t:'hi',id,n:name});
- ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t=='full'){alert('This room already has two players.');return leave()}
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t=='c')return chatAdd(m.m);if(m.t=='h')return chatHist(m.l);if(m.t=='full'){alert('This room already has two players.');return leave()}
   pl=m.p;me=m.me;gid=m.g;S=m.s;draw()};
  ws.onclose=()=>{if(!leaving)setTimeout(connect,1500)}}
 function leave(){leaving=1;ws&&ws.close();location.href='/'}

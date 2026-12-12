@@ -1,0 +1,3 @@
+// Finish The Sentence
+const SEN=['My perfect weekend is…##Staying in|A road trip|Brunch and movies|Hiking','I feel loved when…##You hug me|You listen|We cook together|You surprise me','Something I\'m secretly proud of is…##My cooking|My career|My humor|Being kind','My most embarrassing moment was…##Tripping in public|A wrong text|Forgetting a name|Singing off-key','One thing I want us to try is…##A road trip|Dance class|Camping|Cooking class','I can\'t stop thinking about…##Food|Our next trip|Work|A song','The best part of my day is…##Morning coffee|Seeing you|Bedtime|Lunch','If I won the lottery I would first…##Travel|Buy a home|Help family|Save it'];
+reg(pr('Finish the Sentence','✍️',SEN,0));
