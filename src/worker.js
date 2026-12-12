@@ -9,6 +9,7 @@ export default {
 
 // One room = 2 seats, the chosen game and its shared state. Games run on the clients;
 // the room stores the state and relays it to both players.
+
 export class Room {
   constructor() { this.p = []; this.g = null; this.s = null; this.chat = []; this.ws = new Map(); }
 
