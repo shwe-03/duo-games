@@ -17,7 +17,7 @@ function connect(){
  ws.onclose=()=>{if(!leaving)setTimeout(connect,1500)}}
 function leave(){leaving=1;ws&&ws.close();location.href='/'}
 const copy=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/?c='+code);alert('Invite link copied. Send it to your partner!')};
-const menu=()=>`<h2>Pick a game</h2><div class="g gm">${G.map((g,i)=>`<button onclick="tx({t:'g',g:${i},s:G[${i}].init()})">${g.e} ${g.n}</button>`).join('')}</div>`;
+const menu=()=>`<h2>Pick a game</h2><div class="g gm">${G.map((g,i)=>`<button onclick="tx({t:'g',g:${i},s:G[${i}].init()})"><span class=ge>${g.e}</span>${g.n}</button>`).join('')}</div>`;
 function draw(){const a=$('#app'),sv={};
  a.querySelectorAll('input[id]').forEach(i=>sv[i.id]=[i.value,i==document.activeElement]);
  let h=`<div class=r><h2 style="margin-right:auto">Room ${code}</h2><button class=o onclick="copy()">Copy invite</button><button class=o onclick="leave()">Leave</button></div><div class=m>${pl.map((p,i)=>`<span class=p${i}>${p.on?'●':'○'} ${E(p.n)}</span>`).join(' &nbsp; ')}</div>`;

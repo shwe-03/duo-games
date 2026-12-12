@@ -43,3 +43,13 @@ canvas{width:100%;aspect-ratio:1;background:#fff;border:1px solid var(--ln);bord
  #chat.open{display:flex}
  #ct{display:block;position:fixed;right:12px;bottom:12px;z-index:6;border-radius:999px;box-shadow:0 4px 14px #0004}
 }
+
+/* larger tiles, roomier layout */
+button{font-size:17px;padding:12px 20px}
+.wrap{grid-template-columns:minmax(0,700px) 340px;gap:56px;max-width:1200px}
+.gm{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.gm button{min-height:108px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-weight:500;line-height:1.25}
+.gm .ge{font-size:38px;line-height:1}
+.b{gap:6px;max-width:560px;margin:0 auto}
+.b button{font-size:clamp(24px,6vw,52px);border-radius:12px}
+@media(max-width:900px){.wrap{gap:0}.gm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}

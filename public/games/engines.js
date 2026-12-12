@@ -50,7 +50,7 @@ a:(s,c,k,i)=>{if(k=='d'){s.c=null;s.t=1-s.t;return 1}if(s.t==c.me&&!s.c){s.k=Obj
 // First correct answer wins the round. Type it, or tap an option / hint if you're stuck.
 const inp=`<input id=t autocomplete=off autocapitalize=off onkeydown="event.key=='Enter'&&A('t',this.value)"><br><br><button onclick="A('t',$('#t').value)">Answer</button>`,
 rb=(L,k,off)=>L.map((x,i)=>`<button class=o style="margin:4px" ${off?'disabled':''} onclick="A('${k}',${i})">${E(x)}</button>`).join('');
-const rc=(n,e,gen)=>({n,e,init:()=>({i:0,q:gen(),sc:[0,0]}),
+const rc=(n,e,gen,chk)=>({n,e,init:()=>({i:0,q:gen(),sc:[0,0]}),
 v:(s,c)=>{if(s.i>=s.q.length){const[a,b]=s.sc;return`<h3>${a==b?'Tie!':'🏆 '+E(c.n[a>b?0:1])+' wins!'}</h3><p>${E(c.n[0])} ${a} – ${b} ${E(c.n[1])}</p>`}
  const q=s.q[s.i],d=s.w!=null||(s.x0&&s.x1),off=s['x'+c.me],h=`<p class=m>Round ${s.i+1}/${s.q.length} · ${s.sc[0]}–${s.sc[1]}</p><h2>${E(q.q)}</h2>`;
  if(d)return h+`<p>${s.w!=null?'⚡ '+E(c.n[s.w])+' got it first':'Nobody got it'}: <b>${E(q.a)}</b></p><button onclick="A('n')">Next →</button>`;
@@ -58,5 +58,5 @@ v:(s,c)=>{if(s.i>=s.q.length){const[a,b]=s.sc;return`<h3>${a==b?'Tie!':'🏆 '+E
  return h+inp+(q.h?(window.hi==s.i?'<p class=m>Options:</p>'+rb(q.h,'h',off):`<br><br><button class=o onclick="window.hi=${s.i};draw()">💡 Show options</button>`):'')},
 a:(s,c,k,x)=>{const q=s.q[s.i];if(!q)return;
  if(k=='n'){if(s.w!=null||(s.x0&&s.x1)){if(s.w!=null)s.sc[s.w]++;s.i++;delete s.w;delete s.x0;delete s.x1;return 1}return}
- const ok=k=='o'?q.o[x]==q.a:k=='h'?q.h[x]==q.a:String(x).trim().toLowerCase()==q.a.toLowerCase();
+ const ok=k=='o'?q.o[x]==q.a:k=='h'?q.h[x]==q.a:chk?chk(q,String(x)):String(x).trim().toLowerCase()==q.a.toLowerCase();
  if(ok)c.set('w',c.me,1);else if(k!='t'||q.o)c.set('x'+c.me,1)}});

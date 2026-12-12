@@ -1,0 +1,5 @@
+// Treasure Hunt (co-op): dig in turns. Each hole shows how many steps away the treasure is. Find it within 9 digs.
+reg({n:'Treasure Hunt',e:'🏴‍☠️',init:()=>({x:Math.random()*49|0,dg:[],t:0,w:null}),
+ v:(s,c)=>{const dd=Object.fromEntries(s.dg),dug=i=>i in dd;
+  return`<p class=m>Dig together. A number shows how many steps (up, down, left, right) the treasure is from that hole. Digs left: ${9-s.dg.length}</p><p><b>${s.w==1?'🎉 You found it together!':s.w==0?'💀 Out of digs. The treasure was at ✕':s.t==c.me?'Your turn to dig':E(c.n[s.t])+' is digging…'}</b></p><div class=b style="grid-template-columns:repeat(7,1fr)">${Array.from({length:49},(_,i)=>`<button ${dug(i)||(s.w!=null&&i!=s.x)?'disabled':''} style="${dug(i)||(s.w==0&&i==s.x)?'opacity:1;':''}${dug(i)?'background:var(--card);':''}" onclick="A(${i})">${dug(i)?(dd[i]?dd[i]:'💎'):s.w==0&&i==s.x?'✕':''}</button>`).join('')}</div>`},
+ a:(s,c,i)=>{if(s.w!=null||s.t!=c.me||s.dg.some(d=>d[0]==i))return;const d=Math.abs(i%7-s.x%7)+Math.abs((i/7|0)-(s.x/7|0));s.dg.push([i,d]);if(!d)s.w=1;else if(s.dg.length>=9)s.w=0;else s.t=1-s.t;return 1}});
